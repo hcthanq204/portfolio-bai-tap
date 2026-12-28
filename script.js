@@ -46,10 +46,36 @@ workGrid.innerHTML = assignments.map((item, index) => {
       <div class="work-type">${item.label} · ${item.weeks}</div>
       <h3>${title}</h3>
       <p class="project-description">${item.description}</p>
-      <a class="work-link" href="${href}" target="_blank" rel="noopener">Xem sản phẩm PDF · tuần ${weekRange} <span>↗</span></a>
+      <a class="work-link" href="${href}">Mở tài liệu trên trang · tuần ${weekRange} <span>↗</span></a>
     </div>
   </article>`;
 }).join('');
+
+const pdfDialog = document.getElementById('pdfDialog');
+const pdfFrame = document.getElementById('pdfFrame');
+const pdfDialogTitle = document.getElementById('pdfDialogTitle');
+const pdfClose = document.getElementById('pdfClose');
+workGrid.addEventListener('click', event => {
+  const link = event.target.closest?.('.work-link');
+  if (!link) return;
+  event.preventDefault();
+  if (!pdfDialog || !pdfFrame) {
+    window.location.assign(link.href);
+    return;
+  }
+  const cardTitle = link.closest('.work-card')?.querySelector('h3')?.textContent;
+  if (pdfDialogTitle) pdfDialogTitle.textContent = cardTitle || 'Tài liệu học tập';
+  pdfFrame.src = link.href;
+  if (typeof pdfDialog.showModal === 'function') pdfDialog.showModal();
+  else window.location.assign(link.href);
+});
+pdfClose?.addEventListener('click', () => pdfDialog?.close());
+pdfDialog?.addEventListener('click', event => {
+  if (event.target === pdfDialog) pdfDialog.close();
+});
+pdfDialog?.addEventListener('close', () => {
+  if (pdfFrame) pdfFrame.src = 'about:blank';
+});
 
 const journeySection = document.getElementById('journey');
 if (journeySection) journeySection.innerHTML = `
